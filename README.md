@@ -1,14 +1,14 @@
 # selfhost-guide
 
-guide + installer for my setup. fresh vps, pangolin, dockhand, then the phone apps.
+Guides and an installer for my setup. Starts on a fresh VPS and ends with apps running, without pasting compose files into a terminal all day.
 
-site: https://biblolab.github.io/selfhost-guide/
+Site: https://biblolab.github.io/selfhost-guide/
 
-- [vps guide](docs/vps-guide.md)
-- [apps guide](docs/apps-guide.md)
-- [installer](install-script/pangolin-dockhand-install-script.sh)
+- [VPS guide](docs/vps-guide.md)
+- [Apps guide](docs/apps-guide.md)
+- [Installer](install-script/pangolin-dockhand-install-script.sh)
 
-on a fresh ubuntu/debian vps:
+On a fresh Ubuntu/Debian VPS:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Biblolab/selfhost-guide/main/install-script/pangolin-dockhand-install-script.sh -o /tmp/pangolin-dockhand-install-script.sh
