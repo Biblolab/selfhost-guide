@@ -46,6 +46,7 @@ const config = {
         { to: '/', label: 'start here', position: 'left' },
         { to: '/vps-guide', label: 'vps guide', position: 'left' },
         { to: '/apps-guide', label: 'apps guide', position: 'left' },
+        { to: '/phone-guide', label: 'phone guide', position: 'left' },
         {
           href: 'https://github.com/Biblolab/selfhost-guide',
           label: 'github',
@@ -61,11 +62,16 @@ const config = {
           items: [
             { label: 'vps guide', to: '/vps-guide' },
             { label: 'apps guide', to: '/apps-guide' },
+            { label: 'phone guide (beta)', to: '/phone-guide' },
           ],
         },
         {
           title: 'apps',
           items: [
+            {
+              label: 'Vmdroid',
+              href: 'https://github.com/Biblolab/Vmdroid/releases/latest',
+            },
             {
               label: 'Pangodroid',
               href: 'https://github.com/Biblolab/Pangodroid/releases/latest',
