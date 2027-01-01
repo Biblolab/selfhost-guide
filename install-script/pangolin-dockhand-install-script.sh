@@ -11,10 +11,9 @@ if [[ -t 1 ]]; then
   GREEN='\033[0;32m'
   YELLOW='\033[0;33m'
   RED='\033[0;31m'
-  BOLD='\033[1m'
   RESET='\033[0m'
 else
-  BLUE='' GREEN='' YELLOW='' RED='' BOLD='' RESET=''
+  BLUE='' GREEN='' YELLOW='' RED='' RESET=''
 fi
 
 info() { printf '%s[info]%s %s\n' "$BLUE" "$RESET" "$*"; }
@@ -92,7 +91,9 @@ ensure_docker() {
 
 handle_old_stack() {
   [[ -f /opt/docker/docker-compose.yml ]] || return 0
-  docker compose -f /opt/docker/docker-compose.yml ps -q 2>/dev/null | grep -q . || return 0
+  local running
+  running="$(docker compose -f /opt/docker/docker-compose.yml ps -q 2>/dev/null || true)"
+  [[ -n "$running" ]] || return 0
 
   warn "there's a running stack in /opt/docker. it takes ports 80/443 and could clash with the new container names."
   read -r -p "stop /opt/docker before continuing? [y/N] " answer
@@ -110,9 +111,10 @@ handle_old_stack() {
 
 check_ports() {
   command -v ss >/dev/null 2>&1 || return 0
-  local port
+  local port listeners
+  listeners="$(ss -ltnH 2>/dev/null | awk '{print $4}' || true)"
   for port in 80 443; do
-    if ss -ltnH 2>/dev/null | awk '{print $4}' | grep -Eq "[:.]${port}$"; then
+    if grep -Eq "[:.]${port}$" <<<"$listeners"; then
       die "port ${port} is already in use. stop whatever is using it and run this again."
     fi
   done
@@ -144,8 +146,8 @@ pangolin_is_running() {
 
 wait_for_pangolin() {
   info "waiting for pangolin to come up..."
-  local i cid health
-  for i in $(seq 1 80); do
+  local cid health
+  for _ in $(seq 1 80); do
     if pangolin_is_running; then
       cid="$(docker compose -f "$PANGOLIN_COMPOSE" ps -q pangolin 2>/dev/null | head -n1 || true)"
       if [[ -n "$cid" ]]; then
@@ -236,7 +238,7 @@ setup_complete() {
   [[ -n "$dashboard" ]] || return 1
   command -v curl >/dev/null 2>&1 || return 1
   body="$(curl -fsS --max-time 5 "${dashboard%/}/api/v1/auth/initial-setup-complete" 2>/dev/null || true)"
-  printf '%s' "$body" | grep -Eq '"complete"[[:space:]]*:[[:space:]]*true'
+  grep -Eq '"complete"[[:space:]]*:[[:space:]]*true' <<<"$body"
 }
 
 wait_for_first_run_setup() {
@@ -289,11 +291,12 @@ install_and_start_dockhand() {
   fi
 
   info "waiting for dockhand to come up..."
-  local i
-  for i in $(seq 1 30); do
+  local networks
+  for _ in $(seq 1 30); do
+    networks="$(docker inspect -f '{{json .NetworkSettings.Networks}}' dockhand 2>/dev/null || true)"
     if [[ "$(docker inspect -f '{{.State.Running}}' dockhand 2>/dev/null || true)" == "true" ]] \
       && [[ "$(docker inspect -f '{{.State.Running}}' socket-proxy 2>/dev/null || true)" == "true" ]] \
-      && docker inspect -f '{{json .NetworkSettings.Networks}}' dockhand 2>/dev/null | grep -q "$PANGOLIN_NETWORK"; then
+      && grep -q "$PANGOLIN_NETWORK" <<<"$networks"; then
       ok "dockhand is up."
       return 0
     fi
