@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-title: phone guide
+title: phone guide (beta)
 slug: /phone-guide
 ---
 
@@ -52,7 +52,7 @@ Install Docker:
 curl -fsSL https://get.docker.com | sh
 ```
 
-Create the private network and start `socket-proxy`:
+Create the private network and start `socket-proxy` and Dockhand:
 
 ```bash
 docker network create dockhand

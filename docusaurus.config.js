@@ -43,10 +43,10 @@ const config = {
     navbar: {
       title: 'selfhost guide',
       items: [
-        { to: '/', label: 'start here', position: 'left' },
+        { to: '/', label: 'start here', position: 'left', activeBaseRegex: '^/selfhost-guide/?$' },
         { to: '/vps-guide', label: 'vps guide', position: 'left' },
         { to: '/apps-guide', label: 'apps guide', position: 'left' },
-        { to: '/phone-guide', label: 'phone guide', position: 'left' },
+        { to: '/phone-guide', label: 'phone guide (beta)', position: 'left' },
         {
           href: 'https://github.com/Biblolab/selfhost-guide',
           label: 'github',

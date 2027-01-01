@@ -19,7 +19,7 @@ Full setup with Pangolin, HTTPS, and Dockhand. Needs a server with a public IP a
 
 No server and no root. Vmdroid runs an Ubuntu 24.04 VM on an Android phone, with Docker, `socket-proxy`, and Dockhand on localhost. Optional Tailscale inside the VM gets you in from other devices.
 
-- [phone guide](./phone-guide.md) - beta, unrooted phone setup with Vmdroid and Dockdroid
+- [phone guide (beta)](./phone-guide.md) - unrooted phone setup with Vmdroid and Dockdroid
 
 ## install script
 
