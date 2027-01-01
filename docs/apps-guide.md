@@ -4,13 +4,11 @@ title: apps guide
 slug: /apps-guide
 ---
 
-# Apps Guide
+# apps guide
 
-Alright, so you've got a VPS and you're ready to actually put some apps on it.
+this is the pangolin + dockhand part. you install both once, then use **Pangodroid** for pangolin stuff and **Dockdroid** for docker stuff instead of going back to the terminal every time.
 
-The normal way to do this is to SSH in, paste a compose file, fix the environment variables, run it, find out you forgot a volume, fix it again, and repeat for every single app. This guide takes a different route. We install Pangolin and Dockhand once, then most of your apps, backups, rules and updates can be handled from your phone using **Pangodroid** and **Dockdroid**.
-
-Before we start, here's what each piece actually does, because it makes the rest way less confusing:
+here's what each piece does:
 
 - **Pangolin** is the front door. It handles HTTPS, the login screen and routing `something.yourdomain.com` to the right container.
 - **Dockhand** is the Docker manager. It runs stacks, shows containers, handles updates and backups, and gives the apps an API to talk to.
@@ -69,9 +67,9 @@ Once the installer exits, our script waits until Pangolin is actually up and the
 
 ## 2. Finish Pangolin's first-run setup
 
-Don't skip this part, the script is waiting for you to do it.
+The script is waiting here until you finish this.
 
-You can do this either in your browser or with **Pangodroid**. Both work fine. The browser way is what most people will use first, but Pangodroid is handy if you want to do it from your phone.
+You can do it in your browser or with **Pangodroid**. The browser is fine, and Pangodroid is handy if you're on your phone.
 
 If you use the browser:
 
@@ -89,7 +87,7 @@ If you use **Pangodroid**:
 4. Enter the admin email and password you want, the organization name, and `VPS` as the site name
 5. The app creates the organization, the local site and its own API key
 
-If the Pangolin page doesn't load, don't panic. It usually comes down to one of three things: the DNS record still points somewhere else, ports 80/443 aren't actually open, or the domain was typed wrong during the installer. Certificates can also take a minute or two to issue on the first run.
+If the Pangolin page doesn't load, check the DNS record, make sure ports 80 and 443 are open, and double check the domain you typed in the installer. Certificates can take a minute or two on the first run.
 
 Once you're done, go back to the terminal and press Enter. The script will now write `/opt/dockhand/docker-compose.yml` and start Dockhand and its socket proxy.
 
@@ -156,7 +154,7 @@ From here it's up to you:
 - If something gets blocked, open **Requests** in Pangodroid. It shows you why the request was blocked and can suggest a bypass rule for you
 - Set up backups and schedules in **Dockdroid → Automations**
 
-If you made it this far, that's the annoying part done. You can close the terminal now.
+that's the annoying part done. you can close the terminal now.
 
 ## If something breaks
 

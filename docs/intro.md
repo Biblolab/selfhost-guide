@@ -4,36 +4,34 @@ title: start here
 slug: /
 ---
 
-# Selfhost Guide
+# selfhost guide
 
-First of all, welcome. If you're reading this you probably want to run a few apps on your own VPS without spending the rest of the night copying compose files into a terminal. That's exactly what this is for.
+here's how i set up my vps. starts with a fresh oracle server, gets pangolin and dockhand running, then everything after that is done from the phone with Pangodroid and Dockdroid.
 
-The plan is pretty simple. We start with a blank VPS, install Pangolin and Dockhand once, and after that most of the day-to-day stuff happens from your phone with Pangodroid and Dockdroid. You will still need the terminal for the first part, unfortunately. There's no way around that yet, so I've kept it as short as possible.
+you still need the terminal for the start. no way around that yet, but it's one script and then you're done with it.
 
-Here's the rough path:
+the order is:
 
-1. Get a VPS
-2. Install Pangolin
-3. Install Dockhand
-4. Use Pangodroid to finish Pangolin setup and add your resources
-5. Use Dockdroid to add stacks, templates, backups and everything else
+1. get a vps
+2. install pangolin
+3. install dockhand
+4. use Pangodroid to finish pangolin setup and add resources
+5. use Dockdroid to add stacks, templates, backups and logs
 
-If you've never touched Docker before, don't worry. You don't need to understand everything in here to get a working setup. The installer does the boring parts, and the apps handle most of the rest.
+## guides
 
-## The guides
+- [vps guide](./vps-guide.md) - oracle cloud free vps, ssh, firewall, docker
+- [apps guide](./apps-guide.md) - pangolin, dockhand and the two phone apps
 
-- [VPS guide](./vps-guide.md) - getting the free Oracle VPS, SSH, firewall and Docker
-- [Apps guide](./apps-guide.md) - setting up Pangolin and Dockhand and connecting the two phone apps
+## installer
 
-## The installer
-
-I wrote a script for the Pangolin and Dockhand part so you don't have to copy compose files by hand. It runs the official Pangolin installer, waits until Pangolin is actually healthy, waits for you to finish the initial setup, and then installs Dockhand on the `pangolin_frontend` network.
+the script runs the official pangolin installer for you, waits until it's healthy, waits for the first-run setup, then installs dockhand on the `pangolin_frontend` network.
 
 [install-script/pangolin-dockhand-install-script.sh](https://github.com/Biblolab/selfhost-guide/blob/main/install-script/pangolin-dockhand-install-script.sh)
 
-## The apps
+## apps
 
-- [Pangodroid](https://github.com/Biblolab/Pangodroid/releases/latest) - setting up Pangolin, adding resources and rules, checking request logs
-- [Dockdroid](https://github.com/Biblolab/Dockdroid/releases/latest) - stacking apps, templates, backups, logs and updates
+- [Pangodroid](https://github.com/Biblolab/Pangodroid/releases/latest) - pangolin setup, resources, rules, request logs
+- [Dockdroid](https://github.com/Biblolab/Dockdroid/releases/latest) - stacks, templates, backups, logs
 
-Both are open source.
+both are open source.
