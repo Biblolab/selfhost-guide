@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-PANGOLIN_DIR="/opt/pangolin"
+PANGOLIN_DIR="${PANGOLIN_DIR:-/opt/pangolin}"
+PANGOLIN_DIR="${PANGOLIN_DIR%/}"
 DOCKHAND_DIR="/opt/dockhand"
 PANGOLIN_NETWORK="pangolin_frontend"
 PANGOLIN_INSTALLER_URL="https://static.pangolin.net/get-installer.sh"
@@ -70,7 +71,7 @@ install_docker() {
 ensure_docker() {
   if ! command -v docker >/dev/null 2>&1; then
     warn "docker isn't installed."
-    read -r -p "install docker now? [Y/n] " answer
+    read -r -p "install docker now? [Y/n] " answer || true
     case "${answer:-y}" in
       y|Y|yes|YES) install_docker ;;
       *) die "docker is needed for pangolin and dockhand. install it and run this again." ;;
@@ -90,17 +91,25 @@ ensure_docker() {
 }
 
 handle_old_stack() {
-  [[ -f /opt/docker/docker-compose.yml ]] || return 0
+  local compose_file=""
+  local candidate
+  for candidate in /opt/docker/docker-compose.yml /opt/docker/compose.yaml /opt/docker/compose.yml; do
+    if [[ -f "$candidate" ]]; then
+      compose_file="$candidate"
+      break
+    fi
+  done
+  [[ -n "$compose_file" ]] || return 0
   local running
-  running="$(docker compose -f /opt/docker/docker-compose.yml ps -q 2>/dev/null || true)"
+  running="$(docker compose -f "$compose_file" ps -q 2>/dev/null || true)"
   [[ -n "$running" ]] || return 0
 
-  warn "there's a running stack in /opt/docker. it takes ports 80/443 and could clash with the new container names."
-  read -r -p "stop /opt/docker before continuing? [y/N] " answer
+  warn "there's a running stack in /opt/docker ($compose_file). it takes ports 80/443 and could clash with the new container names."
+  read -r -p "stop /opt/docker before continuing? [y/N] " answer || true
   case "${answer:-n}" in
     y|Y|yes|YES)
       info "stopping /opt/docker..."
-      (cd /opt/docker && docker compose down) || die "couldn't stop /opt/docker."
+      (cd /opt/docker && docker compose -f "$compose_file" down) || die "couldn't stop /opt/docker."
       ok "old stack stopped."
       ;;
     *)
@@ -180,7 +189,7 @@ run_pangolin_installer() {
   fi
   chmod +x "$workdir/installer" 2>/dev/null || true
 
-  info "running the official installer now. use /opt/pangolin when it asks where to install."
+  info "running the official installer now. use $PANGOLIN_DIR when it asks where to install."
   set +e
   (cd "$workdir" && ./installer)
   rc=$?
@@ -193,9 +202,9 @@ run_pangolin_installer() {
   if [[ -f "$PANGOLIN_DIR/docker-compose.yml" || -f "$PANGOLIN_DIR/compose.yaml" || -f "$PANGOLIN_DIR/compose.yml" ]]; then
     rm -rf "$workdir"
   else
-    warn "installer finished but I can't find a compose file in /opt/pangolin."
+    warn "installer finished but I can't find a compose file in $PANGOLIN_DIR."
     warn "the installer files are still in $workdir"
-    read -r -p "if you picked another directory, type it here (or leave empty to stop): " alt_dir
+    read -r -p "if you picked another directory, type it here (or leave empty to stop): " alt_dir || true
     if [[ -n "${alt_dir:-}" ]]; then
       PANGOLIN_DIR="${alt_dir%/}"
       find_pangolin_compose || die "still can't find a compose file in $PANGOLIN_DIR. check where pangolin went and run this again."
@@ -208,7 +217,9 @@ run_pangolin_installer() {
 say_installer_notes() {
   printf '\n'
   printf 'a couple things for the official installer:\n'
-  printf '  - directory: /opt/pangolin\n'
+  printf '  - directory: %s\n' "$PANGOLIN_DIR"
+  printf '  - enterprise: yes (free for personal use)\n'
+  printf '  - postgresql: no\n'
   printf '  - base domain: your domain, like example.com\n'
   printf '  - dashboard: pangolin.example.com (or whatever you want)\n'
   printf '  - email: your email for lets encrypt\n'
@@ -226,6 +237,7 @@ get_dashboard_url() {
   if [[ -f "$file" ]]; then
     line="$(grep -E '^[[:space:]]*dashboard_url:' "$file" | head -n1 || true)"
     line="${line#*:}"
+    line="${line%%#*}"
     line="${line//\"/}"
     line="${line//\'/}"
     line="$(printf '%s' "$line" | xargs 2>/dev/null || true)"
@@ -373,6 +385,7 @@ get_base_domain() {
   if [[ -f "$file" ]]; then
     line="$(grep -E '^[[:space:]]*base_domain:' "$file" | head -n1 || true)"
     line="${line#*:}"
+    line="${line%%#*}"
     line="${line//\"/}"
     line="${line//\'/}"
     line="$(printf '%s' "$line" | xargs 2>/dev/null || true)"

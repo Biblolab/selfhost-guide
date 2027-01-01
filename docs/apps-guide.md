@@ -158,4 +158,4 @@ docker compose -f /opt/dockhand/docker-compose.yml logs --tail 50
 
 If Dockhand complains that `pangolin_frontend` doesn't exist, Pangolin isn't running or didn't finish setting up.
 
-Safe to re-run the script too. It skips an existing Pangolin install and won't overwrite `/opt/dockhand/docker-compose.yml`.
+Safe to re-run the script too. It skips an existing Pangolin install in `/opt/pangolin` and won't overwrite `/opt/dockhand/docker-compose.yml`. Set `PANGOLIN_DIR` if Pangolin lives somewhere else.

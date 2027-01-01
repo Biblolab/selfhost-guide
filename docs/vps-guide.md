@@ -13,13 +13,13 @@ To use the Oracle Cloud Free Tier, you will need a valid credit/debit card. Virt
 
 **DANGER**
 
-*Although it's impossible to get charged while on the Free tier, if you upgrade to a Pay-As-You-Go (PAYG) account, you will be charged for any resources you use that are not covered by the Free Tier. Therefore, it is imperative to ensure that you set your instance up exactly as described in this guide, and that you do not use any resources that are not covered by the Free Tier.
+* Although it's impossible to get charged while on the Free tier, if you upgrade to a Pay-As-You-Go (PAYG) account, you will be charged for any resources you use that are not covered by the Free Tier. Therefore, it is imperative to ensure that you set your instance up exactly as described in this guide, and that you do not use any resources that are not covered by the Free Tier.
 
-*Make sure you do not have any extra instances, volumes etc. created at any given time. The free tier resources cover 200GB of total boot volume space, and exactly 1 A1 Flex instance with 2 OCPUs and 12GB RAM.
+* Make sure you do not have any extra instances, volumes etc. created at any given time. The free tier resources cover 200GB of total boot volume space, and exactly 1 A1 Flex instance with 2 OCPUs and 12GB RAM.
 
-*If you create any additional resources, you will be charged for them.
+* If you create any additional resources, you will be charged for them.
 
-*If you do set everything up correctly, the only thing you can be charged for is bandwidth. Ingress bandwidth is unlimited and free, but egress bandwidth is limited to 10TB per month. If you exceed this limit, you will be charged.
+* If you do set everything up correctly, the only thing you can be charged for is bandwidth. Ingress bandwidth is unlimited and free, but egress bandwidth is limited to 10TB per month. If you exceed this limit, you will be charged.
 
 
 ## 1. Account Creation 
@@ -30,16 +30,16 @@ Log in and create your account [Oracle Cloud Console](https://cloud.oracle.com)
 
    Many people tend to have issues with the verification process when signing up for Oracle Cloud. If you face any issues, try one of the following:
 
-*Ensure your billing address matches the address exactly as it appears on your bank statement or banking app.
+* Ensure your billing address matches the address exactly as it appears on your bank statement or banking app.
 
-*Use an inPrivate window on Microsoft Edge
-*Use a different email address.
+* Use an inPrivate window on Microsoft Edge.
+* Use a different email address.
 
-*Use a different card.
+* Use a different card.
 
-*Disable any adblockers/VPNs.
+* Disable any adblockers/VPNs.
 
-*If you still face issues, you can try using a contacting Oracle support through the live chat widget in the bottom right corner of the Oracle Cloud website.
+* If you still face issues, you can try contacting Oracle support through the live chat widget in the bottom right corner of the Oracle Cloud website.
 
 ## 2. Network Configuration (VCN)
 
@@ -64,17 +64,17 @@ Before provisioning a server, you should establish a virtual network environment
 8. Click **Create**.
 
 
-## ***Troubleshooting "Out of Capacity" Errors**
+## Troubleshooting "Out of Capacity" Errors
 
 You may encounter an Out of capacity error when creating your VM instance. This is because the free tier has a limited number of instances available.
 You can try again later, or you can also switch to a PAYG account, which will allow you to create instances without any restrictions. As long as you stay within the free tier limits, you won't be charged. Setting up a $1 budget alert to ensure you get notified if you go over the free tier limits is recommended.
 
 **How to upgrade to a PAYG account**:
 
-*Go to the Oracle Cloud dashboard.
-*Click on the hamburger menu in the top left corner and scroll down to Billing and Cost Management.
-*Under the Billing section, click on Upgrade and Manage Payment
-*Click on Upgrade to Pay-As-You-Go and follow the instructions.
+* Go to the Oracle Cloud dashboard.
+* Click on the hamburger menu in the top left corner and scroll down to Billing and Cost Management.
+* Under the Billing section, click on Upgrade and Manage Payment.
+* Click on Upgrade to Pay-As-You-Go and follow the instructions.
 
 **Note**
 
@@ -83,20 +83,20 @@ It can take up to 24 hours for the upgrade to take effect. You will receive an e
 
 **How to set up a $1 budget alert**:
 
-*Go back to the Oracle Cloud dashboard.
-*Click on the hamburger menu in the top left corner and scroll down to Billing and Cost Management.
-*Under the Cost Management section, click on Budgets.
-*Click on Create Budget.
-*Use the following settings:
-1.Budget Name: dont_charge_me
-2.Budget Amount: 1
-3.Day of the month to begin budget processing: 1
-4.Threshold Metric: Forecast Spend
-5.Threshhold Type: Percentage of Budget
-6.Threshold: 1%
-7.Email Recipients: Your email address
-8.Email message: Your current usage exceeds Always Free resources. Please check your usage to avoid charges.
-9.Click on Create.
+* Go back to the Oracle Cloud dashboard.
+* Click on the hamburger menu in the top left corner and scroll down to Billing and Cost Management.
+* Under the Cost Management section, click on Budgets.
+* Click on Create Budget.
+* Use the following settings:
+1. Budget Name: dont_charge_me
+2. Budget Amount: 1
+3. Day of the month to begin budget processing: 1
+4. Threshold Metric: Forecast Spend
+5. Threshold Type: Percentage of Budget
+6. Threshold: 1%
+7. Email Recipients: Your email address
+8. Email message: Your current usage exceeds Always Free resources. Please check your usage to avoid charges.
+9. Click on Create.
 
 **How to check if my current usage is forecast to exceed the free tier limits**:
 
@@ -128,13 +128,13 @@ To connect via a standard terminal, you must first change permissions of the pri
    `ssh -i "C:\path\to\your-private-key.key" ubuntu@YOUR-ORACLE-IP`
 3. You should see `are you sure you want to continue connecting (yes/no)` type yes and enter, then you should see `ubuntu@yourinstance` 
 
-## 5. Opening Ports:
+## 5. Opening Ports
 
 **Note**
 
 Oracle maintains a secondary, network-level firewall. You must mirror your port allowances here, otherwise, inbound traffic will be blocked prior to reaching the OS. It is recommended to configure this before enabling your local OS firewall to prevent locking yourself out. 
 
-**minimize your terminal, we will come back to it shortly.**
+**Minimize your terminal, we will come back to it shortly.**
 
 1. In the Oracle Cloud Console, navigate to your Instance → **Networking** → click your VCN name.
 2. Select the public subnet, then click the **Default Security List**.
@@ -143,12 +143,12 @@ Oracle maintains a secondary, network-level firewall. You must mirror your port 
    * `80` (HTTP)
    * `443` (HTTPS)
 
-## 6. Setup Steps:
+## 6. Setup Steps
 
 Now back to your terminal! We will now update the operating system and configure the local Firewall (UFW) to permit essential traffic.
 
 ```bash
-# First lets update system packages
+# First let's update system packages
 sudo apt update && sudo apt upgrade -y
 
 # Now Install UFW
@@ -163,7 +163,7 @@ sudo ufw allow 443/tcp
 sudo ufw enable
 ```
 
-This is all for setting up your vps. Next up is the [apps guide](./apps-guide.md).
+This is all for setting up your VPS. Next up is the [apps guide](./apps-guide.md).
 
 
 
