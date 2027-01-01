@@ -1,6 +1,6 @@
 # selfhost-guide
 
-guides and installer for my selfhosted setup, from a fresh vps to pangolin + dockhand + the two android apps.
+guide + installer for my setup. fresh vps, pangolin, dockhand, then the phone apps.
 
 site: https://biblolab.github.io/selfhost-guide/
 
@@ -8,7 +8,7 @@ site: https://biblolab.github.io/selfhost-guide/
 - [apps guide](docs/apps-guide.md)
 - [installer](install-script/pangolin-dockhand-install-script.sh)
 
-run the installer on a fresh ubuntu/debian vps:
+on a fresh ubuntu/debian vps:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Biblolab/selfhost-guide/main/install-script/pangolin-dockhand-install-script.sh -o /tmp/pangolin-dockhand-install-script.sh

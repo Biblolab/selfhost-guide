@@ -6,30 +6,30 @@ slug: /
 
 # selfhost guide
 
-these are the guides for my little setup. it goes from a fresh vps to actually using apps without pasting compose files into a terminal all day.
+so this is the guide for my setup. fresh vps -> pangolin -> dockhand -> the apps for the rest. you still do the first bit in a terminal, but after that you're not pasting compose files in all day.
 
-the idea is:
+the idea:
 
-1. get a vps
-2. install pangolin
-3. install dockhand
-4. use **Pangodroid** to set up pangolin and add resources
-5. use **Dockdroid** to add stacks, templates, backups and everything else
+- get a vps
+- install pangolin
+- install dockhand
+- use Pangodroid to finish pangolin setup and add resources
+- use Dockdroid for stacks, templates, backups, whatever
 
-## the guides
+## guides
 
-- [vps guide](./vps-guide.md) - oracle cloud free vps setup, ssh, firewall and docker
-- [apps guide](./apps-guide.md) - pangolin + dockhand + the two android apps
+- [vps guide](./vps-guide.md) - oracle cloud free vps, ssh, firewall, docker
+- [apps guide](./apps-guide.md) - pangolin + dockhand and the two phone apps
 
-## the installer
+## installer
 
-there's a script that walks you through pangolin and dockhand so you don't have to copy the compose files by hand.
+i made a script so you don't have to copy the pangolin and dockhand compose files by hand. it runs the official pangolin installer, waits for it, then sets up dockhand.
 
-you can find it here: [`install-script/pangolin-dockhand-install-script.sh`](https://github.com/Biblolab/selfhost-guide/blob/main/install-script/pangolin-dockhand-install-script.sh)
+[install-script/pangolin-dockhand-install-script.sh](https://github.com/Biblolab/selfhost-guide/blob/main/install-script/pangolin-dockhand-install-script.sh)
 
-## the apps
+## apps
 
-- [Pangodroid](https://github.com/Biblolab/Pangodroid/releases/latest)
-- [Dockdroid](https://github.com/Biblolab/Dockdroid/releases/latest)
+- [Pangodroid](https://github.com/Biblolab/Pangodroid/releases/latest) - pangolin setup, resources, rules, logs
+- [Dockdroid](https://github.com/Biblolab/Dockdroid/releases/latest) - dockhand stacks, templates, backups, logs
 
-both are open source. or they're supposed to be anyway.
+they're both open source.
