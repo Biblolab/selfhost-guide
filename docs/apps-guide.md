@@ -24,8 +24,6 @@ You set up Pangolin and Dockhand once on the VPS. After that, you mostly live in
 - Ports `80` and `443` open in both your VPS provider firewall and UFW
 - [Pangodroid](https://github.com/Biblolab/Pangodroid/releases/latest) and [Dockdroid](https://github.com/Biblolab/Dockdroid/releases/latest) installed
 
-Android will probably show a Play Protect warning when installing these, because they're sideloaded and not from the Play Store. Tap **More details**, then **Install anyway**.
-
 Using Cloudflare? Leave the proxy off (grey cloud). Pangolin handles its own HTTPS and certs.
 
 You don't need Docker installed beforehand. The script will offer to install it if it's missing.
