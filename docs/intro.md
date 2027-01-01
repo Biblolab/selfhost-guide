@@ -6,16 +6,18 @@ slug: /
 
 # selfhost guide
 
-- [vps guide](./vps-guide.md) - oracle cloud vps, ssh, firewall, docker
-- [apps guide](./apps-guide.md) - pangolin, dockhand, Pangodroid, Dockdroid
+Setup for running self-hosted apps on an Oracle Cloud VPS and managing everything from your phone.
 
-## installer
+- [vps guide](./vps-guide.md) - get the free Oracle VPS up, SSH in, firewall, Docker
+- [apps guide](./apps-guide.md) - install Pangolin and Dockhand, then hook up Pangodroid and Dockdroid
 
-Runs the official Pangolin installer, waits for Pangolin to be healthy, waits for first-run setup, then installs Dockhand on `pangolin_frontend`.
+## install script
 
-[install-script/pangolin-dockhand-install-script.sh](https://github.com/Biblolab/selfhost-guide/blob/main/install-script/pangolin-dockhand-install-script.sh)
+Runs the official Pangolin installer, waits until it's healthy and you finish first-run setup, then drops Dockhand onto `pangolin_frontend`.
 
-## apps
+[pangolin-dockhand-install-script.sh](https://github.com/Biblolab/selfhost-guide/blob/main/install-script/pangolin-dockhand-install-script.sh)
 
-- [Pangodroid](https://github.com/Biblolab/Pangodroid/releases/latest) - Pangolin setup, resources, rules, request logs
-- [Dockdroid](https://github.com/Biblolab/Dockdroid/releases/latest) - stacks, templates, backups, logs
+## phone apps
+
+- [Pangodroid](https://github.com/Biblolab/Pangodroid/releases/latest) - manage Pangolin resources, rules, and request logs
+- [Dockdroid](https://github.com/Biblolab/Dockdroid/releases/latest) - manage Docker stacks, templates, backups, and logs
