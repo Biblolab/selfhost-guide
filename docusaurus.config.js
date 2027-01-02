@@ -10,7 +10,7 @@ const config = {
   projectName: 'selfhost-guide',
   trailingSlash: false,
 
-  onBrokenLinks: 'warn',
+  onBrokenLinks: 'throw',
 
   i18n: {
     defaultLocale: 'en',

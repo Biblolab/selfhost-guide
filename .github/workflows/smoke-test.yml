@@ -1,0 +1,161 @@
+name: smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site (broken links throw)
+        run: npm run build
+
+      - name: Bash syntax
+        run: bash -n install-script/pangolin-dockhand-install-script.sh
+
+      - name: Shellcheck (non-blocking)
+        continue-on-error: true
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq shellcheck
+          fi
+          shellcheck install-script/pangolin-dockhand-install-script.sh
+
+      - name: Validate compose blocks in docs
+        run: python3 .github/scripts/validate-doc-compose.py
+
+      - name: Static summary
+        if: always()
+        run: |
+          {
+            echo "### Static checks"
+            echo "- Docusaurus build with \`onBrokenLinks: throw\`"
+            echo "- \`bash -n\` + shellcheck on the Pangolin/Dockhand installer (shellcheck non-blocking)"
+            echo "- YAML compose blocks from \`docs/apps-guide.md\` and \`docs/phone-guide.md\` via \`docker compose config -q\` with dummy env"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  docker-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start socket-proxy + Dockhand and check HTTP
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/dockhand-smoke"
+          rm -rf "$WORK"
+          mkdir -p "$WORK/data"
+          export WORK
+
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          source = Path("install-script/pangolin-dockhand-install-script.sh").read_text()
+          match = re.search(
+              r'cat > "\$DOCKHAND_DIR/docker-compose\.yml" <<YAML\n(.*?)\nYAML',
+              source,
+              re.S,
+          )
+          if not match:
+              raise SystemExit("Dockhand compose block not found in install script")
+
+          work = Path(os.environ["WORK"])
+          body = match.group(1).replace("${detected_tz}", "UTC")
+          body = body.replace(
+              "- /opt/dockhand/data:/opt/dockhand/data",
+              f"- {work / 'data'}:/opt/dockhand/data",
+          )
+          (work / "docker-compose.yml").write_text(body)
+          (work / "docker-compose.override.yml").write_text(
+              "services:\n"
+              "  socket-proxy:\n"
+              "    container_name: dockhand-smoke-socket-proxy\n"
+              "  dockhand:\n"
+              "    container_name: dockhand-smoke-dockhand\n"
+              "    ports:\n"
+              "      - \"127.0.0.1:3000:3000\"\n"
+          )
+          PY
+
+          NET_CREATED=0
+          if ! docker network inspect pangolin_frontend >/dev/null 2>&1; then
+            docker network create pangolin_frontend >/dev/null
+            NET_CREATED=1
+          fi
+
+          cleanup() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "::group::Dockhand stack status"
+              docker compose -f "$WORK/docker-compose.yml" -f "$WORK/docker-compose.override.yml" ps -a || true
+              echo "::endgroup::"
+              echo "::group::Dockhand stack logs"
+              docker compose -f "$WORK/docker-compose.yml" -f "$WORK/docker-compose.override.yml" logs --no-color || true
+              echo "::endgroup::"
+            fi
+            docker compose -f "$WORK/docker-compose.yml" -f "$WORK/docker-compose.override.yml" down -v --remove-orphans >/dev/null 2>&1 || true
+            if [ "$NET_CREATED" = "1" ]; then
+              docker network rm pangolin_frontend >/dev/null 2>&1 || true
+            fi
+            exit "$rc"
+          }
+          trap cleanup EXIT
+
+          docker compose -f "$WORK/docker-compose.yml" -f "$WORK/docker-compose.override.yml" up -d --remove-orphans
+
+          ok=0
+          for i in $(seq 1 60); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:3000/ || true)"
+            echo "attempt $i: HTTP $code"
+            if [ "$code" = "200" ] || [ "$code" = "302" ]; then
+              ok=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$ok" -ne 1 ]; then
+            echo "Dockhand did not return HTTP 200/302 on http://127.0.0.1:3000"
+            exit 1
+          fi
+
+      - name: Smoke summary
+        if: always()
+        run: |
+          {
+            echo "### Docker smoke"
+            echo "- Ubuntu 24.04 runner"
+            echo "- Extracted the \`socket-proxy\` + \`dockhand\` compose block from the installer"
+            echo "- Started it and checked HTTP 200/302 on \`http://127.0.0.1:3000\`"
+            echo "- Logs print on failure; stack and temp network are always removed"
+            echo ""
+            echo "**Skipped:** real phone/Vmdroid VM, AVF/adb permissions, Tailscale login/serve, Let's Encrypt certs, public domain, full Pangolin installer, AIOStreams/AIOMetadata runtime, streaming/bandwidth."
+          } >> "$GITHUB_STEP_SUMMARY"
