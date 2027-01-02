@@ -91,6 +91,16 @@ Page won't load? Give certs a minute or two on first run. If it's still dead, it
 
 Head back to the terminal and press Enter so it finishes installing Dockhand.
 
+## free Enterprise license
+
+The installer picked Enterprise because it is free for personal use. To actually activate it:
+
+1. Get a free personal license key: [Pangolin Enterprise personal license](https://docs.pangolin.net/self-host/enterprise-edition#get-a-free-license-personal-use)
+2. Pangolin dashboard -> **Server Admin** -> **Licenses** -> paste the key -> activate.
+3. Wait a moment or refresh. No restart needed.
+
+You need Enterprise to see **HTTP Request Logs** and Access Rules. Those are how you find and fix paths Pangolin blocks.
+
 ## 3. expose Dockhand
 
 In Pangolin, go to **Resources -> Public -> Add**:
@@ -144,6 +154,19 @@ From here you can deploy straight from **Stacks -> Templates**, or use **Create 
 
 Deploy the stack in Dockhand or Dockdroid. Attach it to `pangolin_frontend` and use `expose:` — not `ports:`.
 
+Then add a **Public Resource** in Pangolin (or **Resources -> add** in Pangodroid):
+
+- **Target host:** the service's `container_name`
+- **Target port:** the port in `expose:`
+- **Domain/subdomain:** whatever you set in the service's base URL env
+- **Auth:** on if the service needs login
+
+If a service won't load or gets blocked, check **Requests** in Pangodroid or **HTTP Request Logs** in Pangolin. Add an Access Rule on the resource for the blocked path. Don't allow random requests — allow only the paths you need.
+
+### AIOStreams
+
+Create the `aiostreams` network in **Dockhand -> Networks** first (only needed if you'll attach helper services later).
+
 ```yaml
 services:
   aiostreams:
@@ -152,28 +175,114 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
-    environment:
-      - BASE_URL=https://aiostreams.yourdomain.com
+    env_file:
+      - .env
     volumes:
       - /opt/docker/data/aiostreams:/app/data
     networks:
       - pangolin_frontend
+      - aiostreams
 
 networks:
   pangolin_frontend:
     external: true
+  aiostreams:
+    external: true
 ```
 
-Then add a **Public Resource** in Pangolin (or **Resources -> add** in Pangodroid):
+Env values:
 
-- **Target host:** `aiostreams` (the container name)
-- **Target port:** `3000`
-- **Domain/subdomain:** whatever you set in `BASE_URL`
-- **Auth:** on if the service needs login
+- `BASE_URL=https://aiostreams.yourdomain.com`
+- `AIOSTREAMS_AUTH=user:pass` — pick your own login
+- `SECRET_KEY=` 64 hex chars — generate with `openssl rand -hex 32` in Dockhand's Shell
 
-AiOMetadata is the same pattern: `expose: ["1337"]`, target `aiometadata` port `1337`; keep its Redis container on the internal stack network.
+Public Resource: host `aiostreams`, port `3000`. Access Rules, in order:
 
-If a service won't load or gets blocked, check **Requests** in Pangodroid and add a rule.
+1. **Pass to Auth** — Path — `*/configure/*`
+2. **Bypass Auth** — Path — `stremio/*`
+3. **Bypass Auth** — Path — `api/v1/*`
+4. **Bypass Auth** — Path — `logo.png`
+
+`stremio/*` and `api/v1/*` have to be public or Stremio can't install/use the addon. Keep configure behind auth.
+
+### AiOMetadata
+
+Create the `aiometadata` network in **Dockhand -> Networks** first.
+
+```yaml
+services:
+  aiometadata:
+    image: ghcr.io/cedya77/aiometadata:latest
+    container_name: aiometadata
+    restart: unless-stopped
+    expose:
+      - "3232"
+    env_file:
+      - .env
+    volumes:
+      - /opt/docker/data/aiometadata/data:/app/addon/data
+    networks:
+      - pangolin_frontend
+      - aiometadata
+    depends_on:
+      aiometadata_redis:
+        condition: service_healthy
+    tty: true
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3232/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  aiometadata_redis:
+    image: redis:latest
+    container_name: aiometadata_redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+    volumes:
+      - /opt/docker/data/aiometadata/cache:/data
+    command: redis-server --appendonly yes --save 3600 1
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - aiometadata
+
+networks:
+  pangolin_frontend:
+    external: true
+  aiometadata:
+    external: true
+```
+
+Env values:
+
+- `ADMIN_KEY=` your dashboard admin password
+- `ADDON_PASSWORD=` password for addon config
+- `REDIS_URL=redis://aiometadata_redis:6379`
+- `HOST_NAME=aiometadata.yourdomain.com` — no `https://`
+- `DATABASE_URI=sqlite://addon/data/db.sqlite`
+
+Public Resource: host `aiometadata`, port `3232`. Access Rules, in order:
+
+1. **Pass to Auth** — Path — `*/configure/*`
+2. **Bypass Auth** — Path — `stremio/*`
+3. **Bypass Auth** — Path — `poster/*`
+4. **Bypass Auth** — Path — `resize-image/*`
+5. **Bypass Auth** — Path — `api/image/*`
+6. **Bypass Auth** — Path — `logo.png`
+
+If you enable the built-in image cache, add **Bypass Auth** — Path — `/poster-cache/*` too.
+
+In `https://aiometadata.yourdomain.com/dashboard` (log in with `ADMIN_KEY`):
+
+- **Settings -> Comprehensive Warming:** switch Warmup Mode to **Comprehensive**, paste the addon UUID, save. Run it once under **Ops**.
+- **Settings -> Image cache:** enable **Built-In Image Cache**; set **Image cache max size**; optionally cache backgrounds, landscape posters, logos, episode thumbnails. Click **Restart now** when prompted. This stores images on your VPS and uses storage.
+- **Cinemeta:** disable it via [cinebye](https://cinebye.elfhosted.com/) if you use Stremio, drag AIOMetadata above Cinemeta, then **Sync to Stremio** and restart the client.
 
 ## when something breaks
 

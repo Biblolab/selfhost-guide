@@ -93,15 +93,31 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:3001:3000"
-    environment:
-      - BASE_URL=http://127.0.0.1:3001
+    env_file:
+      - .env
     volumes:
       - /opt/dockhand/data/aiostreams:/app/data
 ```
 
-Open `http://127.0.0.1:3001` on the phone via Vmdroid's forwarded port. Change `BASE_URL` to the URL you actually use.
+AIOStreams env values:
 
-AiOMetadata: `ports: ["127.0.0.1:1337:1337"]`, local `http://127.0.0.1:1337`; keep its Redis container internal.
+- `BASE_URL=http://127.0.0.1:3001` — change to the URL you actually use
+- `AIOSTREAMS_AUTH=user:pass` — pick your own login
+- `SECRET_KEY=` 64 hex chars — generate with `openssl rand -hex 32`
+
+Open `http://127.0.0.1:3001` on the phone via Vmdroid's forwarded port.
+
+AiOMetadata: map `127.0.0.1:3232:3232`, local `http://127.0.0.1:3232`; keep its Redis container internal. Env values:
+
+- `ADMIN_KEY=` your dashboard admin password
+- `ADDON_PASSWORD=` password for addon config
+- `REDIS_URL=redis://aiometadata_redis:6379`
+- `HOST_NAME=127.0.0.1:3232` — or your Tailscale hostname, no `https://`
+- `DATABASE_URI=sqlite://addon/data/db.sqlite`
+
+Same dashboard settings as the VPS track: `/dashboard` -> **Settings -> Comprehensive Warming** (Comprehensive, paste UUID), and **Settings -> Image cache** (enable Built-In Image Cache, set max size, Restart now). Image cache uses phone storage.
+
+No Pangolin access rules on this path; AIOStreams uses its own `AIOSTREAMS_AUTH`.
 
 For other devices, give each service its own HTTPS port so services that expect `/` don't break on subpaths:
 
@@ -109,7 +125,7 @@ For other devices, give each service its own HTTPS port so services that expect 
 tailscale serve --bg --https=8443 http://127.0.0.1:3001
 ```
 
-That gives `https://<machine>.<tailnet>.ts.net:8443`; set `BASE_URL` to that. Tailscale Serve accepts HTTPS ports `443`, `8443`, and `10000`. Example for AiOMetadata: `tailscale serve --bg --https=10000 http://127.0.0.1:1337`.
+That gives `https://<machine>.<tailnet>.ts.net:8443`; set `BASE_URL` to that. Tailscale Serve accepts HTTPS ports `443`, `8443`, and `10000`. Example for AiOMetadata: `tailscale serve --bg --https=10000 http://127.0.0.1:3232`.
 
 ## optional: reach it from other devices
 
