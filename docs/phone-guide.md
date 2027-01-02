@@ -92,7 +92,7 @@ services:
     container_name: aiostreams
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3001:3000"
+      - "3001:3000"
     env_file:
       - .env
     volumes:
@@ -107,7 +107,9 @@ AIOStreams env values:
 
 Open `http://127.0.0.1:3001` on the phone via Vmdroid's forwarded port.
 
-AiOMetadata: map `127.0.0.1:3232:3232`, local `http://127.0.0.1:3232`; keep its Redis container internal. Env values:
+Vmdroid 0.2.1 only forwards phone ports `2222`, `3000`, `8080`, and `8443`; other ports need `tailscale serve` for now or future configurable forwarding.
+
+AIOMetadata: map `3232:3232`, local `http://127.0.0.1:3232`; keep its Redis container internal. Env values:
 
 - `ADMIN_KEY=` your dashboard admin password
 - `ADDON_PASSWORD=` password for addon config
@@ -125,7 +127,7 @@ For other devices, give each service its own HTTPS port so services that expect 
 tailscale serve --bg --https=8443 http://127.0.0.1:3001
 ```
 
-That gives `https://<machine>.<tailnet>.ts.net:8443`; set `BASE_URL` to that. Tailscale Serve accepts HTTPS ports `443`, `8443`, and `10000`. Example for AiOMetadata: `tailscale serve --bg --https=10000 http://127.0.0.1:3232`.
+That gives `https://<machine>.<tailnet>.ts.net:8443`; set `BASE_URL` to that. Tailscale Serve accepts HTTPS ports `443`, `8443`, and `10000`. Example for AIOMetadata: `tailscale serve --bg --https=10000 http://127.0.0.1:3232`.
 
 ## optional: reach it from other devices
 

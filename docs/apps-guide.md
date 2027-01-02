@@ -205,7 +205,7 @@ Public Resource: host `aiostreams`, port `3000`. Access Rules, in order:
 
 `stremio/*` and `api/v1/*` have to be public or Stremio can't install/use the addon. Keep configure behind auth.
 
-### AiOMetadata
+### AIOMetadata
 
 Create the `aiometadata` network in **Dockhand -> Networks** first.
 
