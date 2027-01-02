@@ -136,9 +136,44 @@ From here you can deploy straight from **Stacks -> Templates**, or use **Create 
 ## 7. day-to-day
 
 - Add stacks in Dockhand or Dockdroid
-- Add a Pangolin resource for each app (in Pangolin or Pangodroid) pointing to the container name and port
+- Add a Pangolin resource for each service (in Pangolin or Pangodroid) pointing to the container name and port
 - Something getting blocked? Check **Requests** in Pangodroid and add a rule
 - Backups and schedules live under **Dockdroid -> Automations**
+
+## adding a new service
+
+Deploy the stack in Dockhand or Dockdroid. Attach it to `pangolin_frontend` and use `expose:` — not `ports:`.
+
+```yaml
+services:
+  aiostreams:
+    image: ghcr.io/viren070/aiostreams:latest
+    container_name: aiostreams
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - BASE_URL=https://aiostreams.yourdomain.com
+    volumes:
+      - /opt/docker/data/aiostreams:/app/data
+    networks:
+      - pangolin_frontend
+
+networks:
+  pangolin_frontend:
+    external: true
+```
+
+Then add a **Public Resource** in Pangolin (or **Resources -> add** in Pangodroid):
+
+- **Target host:** `aiostreams` (the container name)
+- **Target port:** `3000`
+- **Domain/subdomain:** whatever you set in `BASE_URL`
+- **Auth:** on if the service needs login
+
+AiOMetadata is the same pattern: `expose: ["1337"]`, target `aiometadata` port `1337`; keep its Redis container on the internal stack network.
+
+If a service won't load or gets blocked, check **Requests** in Pangodroid and add a rule.
 
 ## when something breaks
 

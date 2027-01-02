@@ -81,6 +81,36 @@ In Dockdroid:
 
 That's it for on-phone use. It works with Wi-Fi and mobile data off — Dockdroid talks straight to Dockhand on the phone's loopback.
 
+## adding a new service
+
+Deploy the stack in Dockhand or Dockdroid. Bind the service to a loopback port inside the VM with `ports:`:
+
+```yaml
+services:
+  aiostreams:
+    image: ghcr.io/viren070/aiostreams:latest
+    container_name: aiostreams
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      - BASE_URL=http://127.0.0.1:3001
+    volumes:
+      - /opt/dockhand/data/aiostreams:/app/data
+```
+
+Open `http://127.0.0.1:3001` on the phone via Vmdroid's forwarded port. Change `BASE_URL` to the URL you actually use.
+
+AiOMetadata: `ports: ["127.0.0.1:1337:1337"]`, local `http://127.0.0.1:1337`; keep its Redis container internal.
+
+For other devices, give each service its own HTTPS port so services that expect `/` don't break on subpaths:
+
+```bash
+tailscale serve --bg --https=8443 http://127.0.0.1:3001
+```
+
+That gives `https://<machine>.<tailnet>.ts.net:8443`; set `BASE_URL` to that. Tailscale Serve accepts HTTPS ports `443`, `8443`, and `10000`. Example for AiOMetadata: `tailscale serve --bg --https=10000 http://127.0.0.1:1337`.
+
 ## optional: reach it from other devices
 
 Do this only if you want your laptop or another phone to reach Dockhand.
